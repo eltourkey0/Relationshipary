@@ -1,0 +1,27 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: kivy/buildozer:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build APK
+        run: buildozer android debug 2>&1
+        env:
+          BUILDOZER_WARN_ON_ROOT: "0"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: relationshipary-apk
+          path: "**/*.apk"
+          if-no-files-found: warn
